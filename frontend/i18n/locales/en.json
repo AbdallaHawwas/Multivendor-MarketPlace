@@ -1,0 +1,153 @@
+{
+  "app": {
+    "name": "C2C Market",
+    "tagline": "Buy & sell unique treasures from trusted local and global sellers"
+  },
+  "nav": {
+    "home": "Home",
+    "categories": "Categories",
+    "search": "Search",
+    "login": "Log in",
+    "signup": "Sign up",
+    "loginSignup": "Login / Sign Up",
+    "postAd": "Post your ad",
+    "sellNow": "Sell Now",
+    "cart": "Shopping cart",
+    "allCategories": "All categories",
+    "viewAll": "View all"
+  },
+  "home": {
+    "heroTitle": "Find your next treasure. Sell your old favorites.",
+    "heroSubtitle": "Explore millions of unique products from trusted local and global sellers.",
+    "heroImageAlt": "People shopping for unique items",
+    "searchPlaceholder": "Search for anything…",
+    "browseCollections": "Browse Collections",
+    "featured": "Featured listings",
+    "recent": "Recently posted",
+    "browseCategories": "Our C2C Categories",
+    "discoverFinds": "Discover Unique Finds",
+    "localFavorites": "Local Favorites",
+    "trendingToday": "Trending Today",
+    "trustedSeller": "Trusted Seller",
+    "soldBy": "Sold by {name}",
+    "like": "Like",
+    "viewDetails": "View Details",
+    "listingsCount": "{count} listings",
+    "communityTitle": "Join our community of sellers",
+    "communitySubtitle": "Start your own store in minutes.",
+    "learnMore": "Learn More",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "goToSlide": "Go to slide {n}"
+  },
+  "search": {
+    "title": "Search results",
+    "results": "{count} listings found",
+    "relatedResults": "No exact matches for \"{query}\". Showing related listings.",
+    "noResults": "No listings match your filters.",
+    "filters": "Filters",
+    "clearFilters": "Clear all",
+    "apply": "Apply filters",
+    "category": "Category",
+    "city": "City",
+    "priceRange": "Price range",
+    "minPrice": "Min price",
+    "maxPrice": "Max price",
+    "condition": "Condition",
+    "sort": "Sort by",
+    "newest": "Newest first",
+    "priceAsc": "Price: low to high",
+    "priceDesc": "Price: high to low"
+  },
+  "listing": {
+    "posted": "Posted {date}",
+    "contactSeller": "Contact seller",
+    "share": "Share",
+    "description": "Description",
+    "location": "Location",
+    "similar": "Similar listings",
+    "condition": {
+      "new": "New",
+      "used": "Used",
+      "refurbished": "Refurbished"
+    }
+  },
+  "category": {
+    "listingsIn": "Listings in {name}"
+  },
+  "vendor": {
+    "verified": "Verified vendor",
+    "listings": "{count} active listings"
+  },
+  "user": {
+    "memberSince": "Member since {date}",
+    "listings": "Listings by this user"
+  },
+  "pagination": {
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {current} of {total}"
+  },
+  "footer": {
+    "about": "C2C Market connects buyers and sellers for unique, vintage, and one-of-a-kind items. Shop local favorites or discover treasures from around the world.",
+    "aboutHeading": "About",
+    "helpHeading": "Help",
+    "ourStory": "Our Story",
+    "careers": "Careers",
+    "press": "Press",
+    "faq": "FAQ",
+    "shipping": "Shipping",
+    "returns": "Returns",
+    "rights": "All rights reserved."
+  },
+  "sell": {
+    "title": "Sell your item",
+    "subtitle": "Tell us about the product you want to sell. Fill in the details below and we will review your listing.",
+    "productTitle": "Product title",
+    "productTitlePlaceholder": "e.g. Vintage leather jacket",
+    "description": "Description",
+    "descriptionPlaceholder": "Describe the item, its condition, and any important details buyers should know.",
+    "price": "Price",
+    "pricePlaceholder": "0.00",
+    "contactPhone": "Contact phone",
+    "contactWhatsapp": "WhatsApp number",
+    "negotiable": "Price is negotiable",
+    "selectCategory": "Select a category",
+    "selectCity": "Select a city",
+    "submit": "Submit listing",
+    "submitting": "Submitting…",
+    "success": "Your listing was submitted successfully. We will review it and publish it soon.",
+    "validationRequired": "Please fill in all required fields.",
+    "submitError": "Could not submit your listing. Please try again.",
+    "loginRequired": "You need to sign in before posting a listing."
+  },
+  "auth": {
+    "loginTitle": "Sign in",
+    "loginSubtitle": "Welcome back. Sign in to manage your listings and messages.",
+    "signupTitle": "Create account",
+    "signupSubtitle": "Join C2C Market to buy, sell, and connect with local sellers.",
+    "email": "Email",
+    "emailPlaceholder": "you{'@'}example.com",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "confirmPassword": "Confirm password",
+    "confirmPasswordPlaceholder": "Re-enter your password",
+    "name": "Full name",
+    "namePlaceholder": "Your name",
+    "phone": "Phone",
+    "phonePlaceholder": "+966 5X XXX XXXX",
+    "rememberMe": "Remember me",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "passwordMismatch": "Passwords do not match."
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Try again",
+    "currency": "SAR",
+    "free": "Free"
+  }
+}

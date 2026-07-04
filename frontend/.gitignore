@@ -1,0 +1,10 @@
+node_modules
+.npm-cache
+.nuxt
+.output
+.data
+dist
+*.log
+.env
+.env.*
+!.env.example
