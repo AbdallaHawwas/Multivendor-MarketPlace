@@ -9,14 +9,10 @@ const api = useApi()
 const userId = computed(() => route.params.id as string)
 const page = computed(() => Number(route.query.page) || 1)
 
-const { data, error } = await useAsyncData(
+const { data, error, status } = useAsyncData(
   `user-${locale.value}-${userId.value}-${page.value}`,
   () => api.users.get(userId.value),
 )
-
-if (error.value) {
-  throw createError({ statusCode: 404, message: 'User not found' })
-}
 
 const user = computed(() => data.value?.data as UserProfile | undefined)
 const listings = computed(() => data.value?.listings?.data ?? [])
@@ -30,17 +26,19 @@ const memberSince = computed(() => {
   }).format(new Date(user.value.member_since))
 })
 
-watchEffect(() => {
-  if (user.value) {
-    useSeo({
-      title: user.value.name,
-      description: t('user.listings'),
-      image: user.value.avatar_url,
-      path: `/users/${user.value.id}`,
-      noindex: true,
-    })
-  }
-})
+useSeo(computed(() => ({
+  title: user.value?.name ?? t('app.name'),
+  description: user.value ? t('user.listings') : undefined,
+  image: user.value?.avatar_url,
+  path: user.value ? `/users/${user.value.id}` : `/users/${userId.value}`,
+  noindex: true,
+})))
+
+await until(status).not.toBe('pending')
+
+if (error.value) {
+  throw createError({ statusCode: 404, message: 'User not found' })
+}
 
 function onPageChange(p: number) {
   router.push({ query: { ...route.query, page: String(p) } })

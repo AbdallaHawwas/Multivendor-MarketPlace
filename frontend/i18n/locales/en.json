@@ -141,7 +141,12 @@
     "createAccount": "Create account",
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
-    "passwordMismatch": "Passwords do not match."
+    "passwordMismatch": "Passwords do not match.",
+    "loginFailed": "Unable to sign in. Check your email and password.",
+    "signupFailed": "Unable to create your account. Please review the form and try again.",
+    "signingIn": "Signing in…",
+    "creatingAccount": "Creating account…",
+    "logout": "Log out"
   },
   "common": {
     "loading": "Loading…",

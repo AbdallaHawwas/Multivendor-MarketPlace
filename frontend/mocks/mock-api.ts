@@ -176,10 +176,16 @@ export function createMockApi() {
         paginate(related, page, perPage, { related: related.length > 0 }),
       )
     },
+
+    create: () => Promise.resolve({ data: { slug: 'new-listing' } }),
   }
 
   const categories = {
     tree: () => Promise.resolve({ data: demoCategories }),
+
+    home: () => Promise.resolve({
+      data: demoCategories.filter((category) => category.home_page),
+    }),
 
     get: (slugPath: string) => {
       const category = findCategoryByPath(slugPath)
@@ -229,6 +235,34 @@ export function createMockApi() {
     },
   }
 
+  const locations = {
+    cities: () =>
+      Promise.resolve({
+        data: [
+          { id: 1, slug: 'riyadh', name_en: 'Riyadh', name_ar: 'الرياض' },
+          { id: 2, slug: 'jeddah', name_en: 'Jeddah', name_ar: 'جدة' },
+          { id: 3, slug: 'dammam', name_en: 'Dammam', name_ar: 'الدمام' },
+          { id: 4, slug: 'khobar', name_en: 'Khobar', name_ar: 'الخبر' },
+          { id: 5, slug: 'abha', name_en: 'Abha', name_ar: 'أبها' },
+        ],
+      }),
+  }
+
+  const auth = {
+    login: () =>
+      Promise.resolve({
+        message: 'Authenticated successfully.',
+        user: { id: 1, name: 'Demo User', email: 'demo@example.com', role: 'user' },
+      }),
+    register: () =>
+      Promise.resolve({
+        message: 'Account created successfully.',
+        user: { id: 1, name: 'Demo User', email: 'demo@example.com', role: 'user' },
+      }),
+    me: () => Promise.reject(createError({ statusCode: 401 })),
+    logout: () => Promise.resolve({ message: 'Logged out successfully.' }),
+  }
+
   const sitemap = {
     listings: (page: number) =>
       Promise.resolve(
@@ -247,10 +281,15 @@ export function createMockApi() {
 
   return {
     base: '/mock',
+    writeBase: '/mock',
+    apiOrigin: '/mock',
+    ensureCsrf: () => Promise.resolve(),
     fetchApi: <T>() => Promise.reject(new Error('fetchApi not available in mock mode')) as Promise<T>,
     buildQuery: () => '',
+    auth,
     listings,
     categories,
+    locations,
     vendors,
     users,
     sitemap,

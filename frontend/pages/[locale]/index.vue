@@ -16,7 +16,7 @@ const { data: homeData, pending, error, refresh } = await useAsyncData(
       api.listings.featured(8),
       api.listings.list({ per_page: 12, sort: 'newest' }),
       api.listings.list({ per_page: 8, sort: 'newest' }),
-      api.categories.tree(),
+      api.categories.home(),
     ])
     return {
       featured: featured.data,

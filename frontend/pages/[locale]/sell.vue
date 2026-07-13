@@ -1,24 +1,17 @@
 <script setup lang="ts">
 import type { Category } from '~/types/api'
+import { getApiStatus } from '~/utils/api'
 
 const { t, locale } = useI18n()
 const { localePath } = useAppPath()
 const api = useApi()
-const config = useRuntimeConfig()
+const { isAuthenticated } = useAuth()
 
 useSeo({
   title: t('sell.title'),
   description: t('sell.subtitle'),
   path: '/sell',
 })
-
-const SELL_CITIES = [
-  { id: 1, name_en: 'Riyadh', name_ar: 'الرياض' },
-  { id: 2, name_en: 'Jeddah', name_ar: 'جدة' },
-  { id: 3, name_en: 'Dammam', name_ar: 'الدمام' },
-  { id: 4, name_en: 'Khobar', name_ar: 'الخبر' },
-  { id: 5, name_en: 'Abha', name_ar: 'أبها' },
-] as const
 
 const categoryId = ref<number | ''>('')
 const cityId = ref<number | ''>('')
@@ -44,10 +37,19 @@ const { data: categories } = await useAsyncData(
   { watch: [locale] },
 )
 
+const { data: cities } = await useAsyncData(
+  `sell-cities-${locale.value}`,
+  async () => {
+    const res = await api.locations.cities()
+    return res.data
+  },
+  { watch: [locale] },
+)
+
 const categoryOptions = computed(() => flattenCategories(categories.value ?? []))
 
 const cityOptions = computed(() =>
-  SELL_CITIES.map((city) => ({
+  (cities.value ?? []).map((city) => ({
     id: city.id,
     label: locale.value === 'ar' ? city.name_ar : city.name_en,
   })),
@@ -74,6 +76,12 @@ async function onSubmit() {
   needsLogin.value = false
   success.value = false
 
+  if (!isAuthenticated.value) {
+    needsLogin.value = true
+    error.value = t('sell.loginRequired')
+    return
+  }
+
   if (!categoryId.value || !cityId.value || !title.value.trim() || !description.value.trim() || price.value === '') {
     error.value = t('sell.validationRequired')
     return
@@ -82,7 +90,7 @@ async function onSubmit() {
   submitting.value = true
 
   try {
-    const payload = {
+    await api.listings.create({
       category_id: Number(categoryId.value),
       city_id: Number(cityId.value),
       title: title.value.trim(),
@@ -92,25 +100,12 @@ async function onSubmit() {
       is_negotiable: isNegotiable.value,
       contact_phone: contactPhone.value.trim() || undefined,
       contact_whatsapp: contactWhatsapp.value.trim() || undefined,
-    }
-
-    if (config.public.useMockData) {
-      await new Promise((resolve) => setTimeout(resolve, 600))
-      success.value = true
-      resetForm()
-      return
-    }
-
-    await api.fetchApi<{ data: { slug: string } }>('/listings', {
-      method: 'POST',
-      body: payload,
-      credentials: 'include',
     })
 
     success.value = true
     resetForm()
   } catch (e: unknown) {
-    const status = (e as { statusCode?: number })?.statusCode
+    const status = getApiStatus(e)
     if (status === 401 || status === 403) {
       needsLogin.value = true
       error.value = t('sell.loginRequired')

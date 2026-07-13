@@ -4,48 +4,62 @@ import type { Listing } from '~/types/api'
 const { t, locale } = useI18n()
 const route = useRoute()
 const api = useApi()
+const config = useRuntimeConfig()
 const { localePath } = useAppPath()
 const { postAdUrl } = useAppLinks()
 
 const slug = computed(() => route.params.slug as string)
 
-const { data: listingRes, error } = await useAsyncData(
+const { data: listingRes, error: listingError, status: listingStatus } = useAsyncData(
   `listing-${locale.value}-${slug.value}`,
   () => api.listings.get(slug.value),
 )
 
-if (error.value) {
-  throw createError({ statusCode: 404, message: 'Listing not found' })
-}
-
 const listing = computed(() => listingRes.value?.data as Listing | undefined)
 
-const listingData = listingRes.value?.data
-if (listingData) {
-  const config = useRuntimeConfig()
-  useSeo({
-    title: listingData.title,
-    description: listingData.description?.slice(0, 160) ?? listingData.title,
-    image: listingData.images?.[0]?.url,
-    path: `/listings/${listingData.slug}`,
-    type: 'website',
-  })
+useSeo(computed(() => {
+  const item = listing.value
+  if (!item) {
+    return {
+      title: t('app.name'),
+      path: `/listings/${slug.value}`,
+    }
+  }
 
-  useSchemaOrg([
+  return {
+    title: item.title,
+    description: item.description?.slice(0, 160) ?? item.title,
+    image: item.images?.[0]?.url,
+    path: `/listings/${item.slug}`,
+    type: 'website' as const,
+  }
+}))
+
+useSchemaOrg(computed(() => {
+  const item = listing.value
+  if (!item) return []
+
+  return [
     defineProduct({
-      name: listingData.title,
-      description: listingData.description,
-      image: listingData.images?.map((i) => i.url),
-      sku: String(listingData.id),
+      name: item.title,
+      description: item.description,
+      image: item.images?.map((i) => i.url),
+      sku: String(item.id),
       offers: {
         '@type': 'Offer',
-        price: listingData.price || 0,
-        priceCurrency: listingData.currency || 'SAR',
+        price: item.price || 0,
+        priceCurrency: item.currency || 'SAR',
         availability: 'https://schema.org/InStock',
-        url: `${config.public.appUrl}${localePath(`/listings/${listingData.slug}`)}`,
+        url: `${config.public.appUrl}${localePath(`/listings/${item.slug}`)}`,
       },
     }),
-  ])
+  ]
+}))
+
+await until(listingStatus).not.toBe('pending')
+
+if (listingError.value) {
+  throw createError({ statusCode: 404, message: 'Listing not found' })
 }
 
 const formattedPrice = computed(() => {
@@ -64,7 +78,7 @@ const postedDate = computed(() => {
   }).format(new Date(listing.value.created_at))
 })
 
-const { data: similar } = await useAsyncData(
+const { data: similar } = useAsyncData(
   `similar-${slug.value}`,
   async () => {
     if (!listing.value?.category?.slug) return []

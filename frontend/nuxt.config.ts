@@ -22,7 +22,7 @@ export default defineNuxtConfig({
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'http://localhost:8080/api/v1',
       siteApiBase: process.env.NUXT_PUBLIC_SITE_API_BASE || 'http://localhost:8080/api/site/v1',
       appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000',
-      useMockData: process.env.NUXT_PUBLIC_USE_MOCK_DATA !== 'false',
+      useMockData: process.env.NUXT_PUBLIC_USE_MOCK_DATA === 'true',
     },
   },
 

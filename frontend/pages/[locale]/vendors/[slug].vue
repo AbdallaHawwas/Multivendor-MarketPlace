@@ -9,29 +9,29 @@ const api = useApi()
 const slug = computed(() => route.params.slug as string)
 const page = computed(() => Number(route.query.page) || 1)
 
-const { data, error } = await useAsyncData(
+const { data, error, status } = useAsyncData(
   `vendor-${locale.value}-${slug.value}-${page.value}`,
   () => api.vendors.get(slug.value),
 )
-
-if (error.value) {
-  throw createError({ statusCode: 404, message: 'Vendor not found' })
-}
 
 const vendor = computed(() => data.value?.data as Vendor | undefined)
 const listings = computed(() => data.value?.listings?.data ?? [])
 const meta = computed(() => data.value?.listings?.meta)
 
-watchEffect(() => {
-  if (vendor.value) {
-    useSeo({
-      title: vendor.value.name,
-      description: t('vendor.listings', { count: vendor.value.listings_count ?? 0 }),
-      image: vendor.value.logo_url,
-      path: `/vendors/${vendor.value.slug}`,
-    })
-  }
-})
+useSeo(computed(() => ({
+  title: vendor.value?.name ?? t('app.name'),
+  description: vendor.value
+    ? t('vendor.listings', { count: vendor.value.listings_count ?? 0 })
+    : undefined,
+  image: vendor.value?.logo_url,
+  path: vendor.value ? `/vendors/${vendor.value.slug}` : `/vendors/${slug.value}`,
+})))
+
+await until(status).not.toBe('pending')
+
+if (error.value) {
+  throw createError({ statusCode: 404, message: 'Vendor not found' })
+}
 
 function onPageChange(p: number) {
   router.push({ query: { ...route.query, page: String(p) } })

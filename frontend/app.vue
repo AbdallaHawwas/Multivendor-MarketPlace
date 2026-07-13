@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { locale, locales, t } = useI18n()
+const { fetchUser } = useAuth()
 
 const currentLocale = computed(() =>
   locales.value.find((l) => l.code === locale.value),
@@ -7,6 +8,10 @@ const currentLocale = computed(() =>
 
 const dir = computed(() => currentLocale.value?.dir ?? 'ltr')
 const lang = computed(() => locale.value)
+
+onMounted(() => {
+  fetchUser()
+})
 
 useHead({
   htmlAttrs: {

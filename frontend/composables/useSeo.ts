@@ -1,3 +1,6 @@
+import type { MaybeRefOrGetter } from 'vue'
+import { computed, toValue } from 'vue'
+
 export interface SeoOptions {
   title: string
   description?: string
@@ -10,16 +13,17 @@ export interface SeoOptions {
 
 const LOCALES = ['en', 'ar'] as const
 
-export function useSeo(options: SeoOptions) {
+export function useSeo(options: MaybeRefOrGetter<SeoOptions>) {
   const { t, locale } = useI18n()
   const config = useRuntimeConfig()
   const route = useRoute()
 
   const appUrl = (config.public.appUrl as string).replace(/\/$/, '')
-  const siteName = t('app.name')
+  const resolved = computed(() => toValue(options))
 
   const pathWithoutLocale = computed(() => {
-    if (options.path) return options.path.startsWith('/') ? options.path : `/${options.path}`
+    const path = resolved.value.path
+    if (path) return path.startsWith('/') ? path : `/${path}`
     const segments = route.path.split('/').filter(Boolean)
     if (segments[0] && LOCALES.includes(segments[0] as (typeof LOCALES)[number])) {
       return `/${segments.slice(1).join('/')}` || '/'
@@ -38,21 +42,24 @@ export function useSeo(options: SeoOptions) {
     })),
   )
 
-  const fullTitle = computed(() =>
-    options.title.includes(siteName) ? options.title : `${options.title} | ${siteName}`,
-  )
+  const fullTitle = computed(() => {
+    const siteName = t('app.name')
+    const title = resolved.value.title
+    if (!title) return siteName
+    return title.includes(siteName) ? title : `${title} | ${siteName}`
+  })
 
   useSeoMeta({
     title: () => fullTitle.value,
-    description: () => options.description ?? t('app.tagline'),
+    description: () => resolved.value.description ?? t('app.tagline'),
     ogTitle: () => fullTitle.value,
-    ogDescription: () => options.description ?? t('app.tagline'),
-    ogImage: () => options.image,
+    ogDescription: () => resolved.value.description ?? t('app.tagline'),
+    ogImage: () => resolved.value.image,
     ogUrl: () => canonical.value,
-    ogType: () => options.type ?? 'website',
+    ogType: () => resolved.value.type ?? 'website',
     ogLocale: () => (locale.value === 'ar' ? 'ar_SA' : 'en_US'),
     twitterCard: 'summary_large_image',
-    robots: () => (options.noindex ? 'noindex, nofollow' : 'index, follow'),
+    robots: () => (resolved.value.noindex ? 'noindex, nofollow' : 'index, follow'),
   })
 
   useHead({

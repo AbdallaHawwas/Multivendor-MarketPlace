@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const { localePath } = useAppPath()
+const { register, loading } = useAuth()
 
 useSeo({
   title: t('auth.signupTitle'),
@@ -15,12 +16,25 @@ const password = ref('')
 const passwordConfirmation = ref('')
 const error = ref('')
 
-function onSubmit() {
+async function onSubmit() {
   error.value = ''
 
   if (password.value !== passwordConfirmation.value) {
     error.value = t('auth.passwordMismatch')
-    return false
+    return
+  }
+
+  try {
+    await register({
+      name: name.value.trim(),
+      email: email.value.trim(),
+      phone: phone.value.trim(),
+      password: password.value,
+      password_confirmation: passwordConfirmation.value,
+    })
+    await navigateTo(localePath('/'))
+  } catch (e) {
+    error.value = e instanceof Error ? e.message : t('auth.signupFailed')
   }
 }
 </script>
@@ -117,8 +131,8 @@ function onSubmit() {
           >
         </div>
 
-        <button type="submit" class="btn-primary w-full">
-          {{ t('auth.createAccount') }}
+        <button type="submit" class="btn-primary w-full" :disabled="loading">
+          {{ loading ? t('auth.creatingAccount') : t('auth.createAccount') }}
         </button>
       </form>
 

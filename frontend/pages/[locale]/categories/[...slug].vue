@@ -13,17 +13,10 @@ const slugPath = computed(() => {
 
 const page = computed(() => Number(route.query.page) || 1)
 
-const { data, error } = await useAsyncData(
+const { data, error, status } = useAsyncData(
   `category-${locale.value}-${slugPath.value}-${page.value}`,
-  async () => {
-    const res = await api.categories.get(slugPath.value)
-    return res
-  },
+  () => api.categories.get(slugPath.value),
 )
-
-if (error.value) {
-  throw createError({ statusCode: 404, message: 'Category not found' })
-}
 
 const category = computed(() => data.value?.data as Category | undefined)
 const listings = computed(() => (data.value?.listings?.data ?? []) as Listing[])
@@ -35,14 +28,18 @@ const categoryName = computed(() => {
   return locale.value === 'ar' && cat.name_ar ? cat.name_ar : cat.name
 })
 
-watchEffect(() => {
-  if (categoryName.value) {
-    useSeo({
-      title: t('category.listingsIn', { name: categoryName.value }),
-      path: `/categories/${slugPath.value}`,
-    })
-  }
-})
+useSeo(computed(() => ({
+  title: categoryName.value
+    ? t('category.listingsIn', { name: categoryName.value })
+    : t('nav.categories'),
+  path: `/categories/${slugPath.value}`,
+})))
+
+await until(status).not.toBe('pending')
+
+if (error.value) {
+  throw createError({ statusCode: 404, message: 'Category not found' })
+}
 
 function onPageChange(p: number) {
   router.push({ query: { ...route.query, page: String(p) } })

@@ -5,6 +5,7 @@ const { t, locale, locales } = useI18n()
 const { localePath } = useAppPath()
 const route = useRoute()
 const api = useApi()
+const { user, isAuthenticated, logout } = useAuth()
 
 const { data: categories } = await useAsyncData(
   'nav-categories',
@@ -51,7 +52,23 @@ function switchLocale(code: string) {
               </button>
             </div>
 
+            <template v-if="isAuthenticated && user">
+              <span class="hidden text-sm font-medium text-navy-700 sm:inline">
+                {{ user.name }}
+              </span>
+              <button
+                type="button"
+                class="icon-accent-hover hidden items-center gap-1.5 text-sm font-medium sm:inline-flex"
+                @click="logout()"
+              >
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v1" />
+                </svg>
+                {{ t('auth.logout') }}
+              </button>
+            </template>
             <NuxtLink
+              v-else
               :to="localePath('/login')"
               class="icon-accent-hover hidden items-center gap-1.5 text-sm font-medium sm:inline-flex"
             >

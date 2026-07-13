@@ -1,11 +1,32 @@
 export interface Category {
   id: number
+  parent_id?: number | null
   slug: string
   name: string
   name_ar?: string
-  icon?: string
+  icons?: string
+  home_page?: boolean
   children?: Category[]
   listings_count?: number
+}
+
+export interface City {
+  id: number
+  slug: string
+  name_en: string
+  name_ar: string
+}
+
+export interface AuthUser {
+  id: number
+  name: string
+  email?: string
+  phone?: string
+  avatar?: string | null
+  avatar_url?: string | null
+  role?: string
+  type?: string
+  phone_verified_at?: string | null
 }
 
 export interface Vendor {
@@ -94,4 +115,9 @@ export interface SitemapEntry {
   lastmod?: string
   changefreq?: string
   priority?: number
+}
+
+export interface ApiValidationError {
+  message?: string
+  errors?: Record<string, string[]>
 }
